@@ -1,6 +1,7 @@
 package controller;
 
 import app.AppContext;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
@@ -11,6 +12,10 @@ import model.bioskop.Bioskop;
 import model.bioskop.Film;
 import model.bioskop.Jadwal;
 import model.bioskop.Kursi;
+import model.bioskop.KursiVIP;
+import model.tiket.MetodePembayaran;
+import model.tiket.PembayaranQRIS;
+import model.tiket.PembayaranTunai;
 import model.tiket.Pemesanan;
 import model.user.Pelanggan;
 
@@ -44,11 +49,13 @@ public class CustomerController implements Initializable {
     @FXML private GridPane gridKursi;
     @FXML private Label lblKursiTerpilih;
     @FXML private Label lblStatusKursiBadge;
-    @FXML private ToggleGroup tipeTiketGroup;
-    @FXML private RadioButton rbTiketReguler;
-    @FXML private RadioButton rbTiketVIP;
     @FXML private TextField txtNamaPelanggan;
     @FXML private TextField txtNoHpPelanggan;
+    @FXML private ComboBox<String> cbMetodePembayaran;
+    @FXML private VBox qrisPreviewBox;
+    @FXML private GridPane qrisMatrixGrid;
+    @FXML private Label lblSubtotal;
+    @FXML private Label lblBiayaAdmin;
     @FXML private Label lblTotalHarga;
     @FXML private Button btnKonfirmasiPesan;
 
@@ -62,6 +69,8 @@ public class CustomerController implements Initializable {
     @FXML private Label lblReceiptTipe;
     @FXML private Label lblReceiptNama;
     @FXML private Label lblReceiptNoHp;
+    @FXML private Label lblReceiptMetode;
+    @FXML private Label lblReceiptStatus;
     @FXML private Label lblReceiptTotal;
 
     // State data
@@ -70,7 +79,7 @@ public class CustomerController implements Initializable {
     private Button selectedSeatButton;
 
     /**
-     * Dipanggil JavaFX setelah FXML dimuat: memasang listener pencarian film dan pilihan tipe tiket,
+     * Dipanggil JavaFX setelah FXML dimuat: memasang listener pencarian film dan pilihan metode pembayaran,
      * lalu menampilkan katalog.
      *
      * @param location  lokasi FXML yang dimuat
@@ -81,13 +90,11 @@ public class CustomerController implements Initializable {
         // Listener pencarian film
         txtSearchFilm.textProperty().addListener((obs, oldVal, newVal) -> filterAndRenderCatalog(newVal));
 
-        // Listener perubahan tipe tiket
-        if (tipeTiketGroup == null) {
-            tipeTiketGroup = new ToggleGroup();
-            rbTiketReguler.setToggleGroup(tipeTiketGroup);
-            rbTiketVIP.setToggleGroup(tipeTiketGroup);
-        }
-        tipeTiketGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> updateTotalHarga());
+        // Pilihan metode pembayaran
+        cbMetodePembayaran.setItems(FXCollections.observableArrayList("Tunai (Cash)", "QRIS"));
+        cbMetodePembayaran.getSelectionModel().selectFirst();
+        cbMetodePembayaran.valueProperty().addListener((obs, oldVal, newVal) -> updateTotalHarga());
+        renderMockQRCode();
 
         refreshData();
     }
@@ -255,7 +262,7 @@ public class CustomerController implements Initializable {
 
         txtNamaPelanggan.clear();
         txtNoHpPelanggan.clear();
-        rbTiketReguler.setSelected(true);
+        cbMetodePembayaran.getSelectionModel().selectFirst();
         updateTotalHarga();
 
         // Bangun Denah Kursi Dinamis
@@ -299,7 +306,13 @@ public class CustomerController implements Initializable {
                     btnSeat.getStyleClass().add("seat-sold");
                     btnSeat.setDisable(true);
                 } else if (kursi != null) {
-                    btnSeat.getStyleClass().add("seat-available");
+                    String seatStyleClass = (kursi instanceof KursiVIP) ? "seat-vip" : "seat-available";
+                    btnSeat.getStyleClass().add(seatStyleClass);
+                    double hargaKursi = currentJadwal.getHargaDasar() + ((kursi instanceof KursiVIP) ? 25000 : 0);
+                    btnSeat.setTooltip(new Tooltip(
+                            "Kursi " + kursi.getKode() + " (" + kursi.getTipeKursi() + ") - Rp "
+                            + String.format("%,.0f", hargaKursi)
+                    ));
                     btnSeat.setOnAction(e -> onSeatClicked(btnSeat, kursi));
                 }
 
@@ -328,13 +341,19 @@ public class CustomerController implements Initializable {
         // Batalkan seleksi sebelumnya
         if (selectedSeatButton != null && selectedSeatButton != btn) {
             selectedSeatButton.getStyleClass().remove("seat-selected");
-            selectedSeatButton.getStyleClass().add("seat-available");
+            String prevClass = (selectedKursi instanceof KursiVIP) ? "seat-vip" : "seat-available";
+            if (!selectedSeatButton.getStyleClass().contains(prevClass)) {
+                selectedSeatButton.getStyleClass().add(prevClass);
+            }
         }
 
         if (btn == selectedSeatButton) {
             // Klik ulang = batalkan pilihan
             btn.getStyleClass().remove("seat-selected");
-            btn.getStyleClass().add("seat-available");
+            String restoreClass = (kursi instanceof KursiVIP) ? "seat-vip" : "seat-available";
+            if (!btn.getStyleClass().contains(restoreClass)) {
+                btn.getStyleClass().add(restoreClass);
+            }
             selectedKursi = null;
             selectedSeatButton = null;
             lblKursiTerpilih.setText("(Belum dipilih)");
@@ -342,32 +361,100 @@ public class CustomerController implements Initializable {
             lblStatusKursiBadge.setStyle("-fx-background-color: #334155; -fx-text-fill: #CBD5E1;");
         } else {
             // Pilih kursi baru
-            btn.getStyleClass().remove("seat-available");
+            btn.getStyleClass().removeAll("seat-available", "seat-vip");
             btn.getStyleClass().add("seat-selected");
             selectedKursi = kursi;
             selectedSeatButton = btn;
             lblKursiTerpilih.setText(kursi.getKode());
-            lblStatusKursiBadge.setText("TERPILIH");
-            lblStatusKursiBadge.setStyle("-fx-background-color: #F59E0B; -fx-text-fill: #0F172A; -fx-font-weight: bold;");
+            if (kursi instanceof KursiVIP) {
+                lblStatusKursiBadge.setText("VIP (+Rp 25.000)");
+                lblStatusKursiBadge.setStyle("-fx-background-color: #F59E0B; -fx-text-fill: #0F172A; -fx-font-weight: bold;");
+            } else {
+                lblStatusKursiBadge.setText("REGULER");
+                lblStatusKursiBadge.setStyle("-fx-background-color: #10B981; -fx-text-fill: #0F172A; -fx-font-weight: bold;");
+            }
         }
 
         updateTotalHarga();
     }
 
     /**
-     * Menghitung ulang total harga: harga dasar jadwal ditambah Rp 25.000 jika tiket VIP dipilih, atau Rp 0 jika belum ada kursi dipilih.
+     * Membuat instance {@link MetodePembayaran} sesuai opsi yang dipilih pada {@code cbMetodePembayaran}.
+     *
+     * @return objek {@link PembayaranQRIS} atau {@link PembayaranTunai}
+     */
+    private MetodePembayaran buatMetodePembayaranDipilih() {
+        String pilihan = cbMetodePembayaran.getValue();
+        if ("QRIS".equalsIgnoreCase(pilihan)) {
+            return new PembayaranQRIS();
+        }
+        return new PembayaranTunai();
+    }
+
+    /**
+     * Menghitung ulang rincian biaya: subtotal tiket (otomatis mendeteksi {@link KursiVIP}),
+     * biaya admin sesuai metode pembayaran yang dipilih, serta total bayar.
      */
     private void updateTotalHarga() {
+        boolean isQris = "QRIS".equalsIgnoreCase(cbMetodePembayaran.getValue());
+        if (qrisPreviewBox != null) {
+            qrisPreviewBox.setVisible(isQris);
+            qrisPreviewBox.setManaged(isQris);
+        }
+
         if (currentJadwal == null || selectedKursi == null) {
+            lblSubtotal.setText("Rp 0");
+            lblBiayaAdmin.setText("Rp 0");
             lblTotalHarga.setText("Rp 0");
             return;
         }
 
-        double total = currentJadwal.getHargaDasar();
-        if (rbTiketVIP.isSelected()) {
-            total += 25000; // Fasilitas VIP
+        double subtotal = currentJadwal.getHargaDasar();
+        if (selectedKursi instanceof KursiVIP) {
+            subtotal += 25000; // Fasilitas VIP otomatis berdasarkan jenis kursi
         }
-        lblTotalHarga.setText(String.format("Rp %,.0f", total));
+        double biayaAdmin = buatMetodePembayaranDipilih().getBiayaAdmin();
+        double totalBayar = subtotal + biayaAdmin;
+
+        lblSubtotal.setText(String.format("Rp %,.0f", subtotal));
+        lblBiayaAdmin.setText(String.format("Rp %,.0f", biayaAdmin));
+        lblTotalHarga.setText(String.format("Rp %,.0f", totalBayar));
+    }
+
+    /**
+     * Menggambar matriks QR Code tiruan 13x13 (lengkap dengan 3 finder pattern di sudut)
+     * ke dalam {@code qrisMatrixGrid} sebagai pratinjau visual metode pembayaran QRIS.
+     */
+    private void renderMockQRCode() {
+        if (qrisMatrixGrid == null) return;
+        qrisMatrixGrid.getChildren().clear();
+
+        int[][] pattern = {
+                {1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1},
+                {1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1},
+                {1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1},
+                {1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1},
+                {1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1},
+                {0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0},
+                {1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1},
+                {0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1},
+                {1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0},
+                {1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1},
+                {1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0},
+                {1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1},
+                {1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1}
+        };
+
+        for (int r = 0; r < pattern.length; r++) {
+            for (int c = 0; c < pattern[r].length; c++) {
+                Region cell = new Region();
+                cell.setPrefSize(8, 8);
+                cell.setMinSize(8, 8);
+                cell.setMaxSize(8, 8);
+                cell.setStyle(pattern[r][c] == 1 ? "-fx-background-color: #0F172A;" : "-fx-background-color: #FFFFFF;");
+                qrisMatrixGrid.add(cell, c, r);
+            }
+        }
     }
 
     /**
@@ -382,7 +469,9 @@ public class CustomerController implements Initializable {
     }
 
     /**
-     * Menangani tombol konfirmasi: memvalidasi kursi, nama, dan nomor HP, membuat pemesanan, lalu menampilkan e-tiket (atau pesan gagal jika kursi sudah terisi).
+     * Menangani tombol konfirmasi: memvalidasi kursi, nama, nomor HP, dan metode pembayaran,
+     * memproses pembayaran, menyimpan transaksi ke {@link Bioskop} hanya jika pembayaran berhasil,
+     * lalu menampilkan ringkasan struk dan layar e-tiket.
      */
     @FXML
     public void handleKonfirmasiPemesanan() {
@@ -399,18 +488,27 @@ public class CustomerController implements Initializable {
             return;
         }
 
-        String tipeTiket = rbTiketVIP.isSelected() ? "VIP" : "Reguler";
-
-        // Buat objek Pelanggan dan sesi Pemesanan di bioskop
+        // Buat objek Pelanggan dan sesi Pemesanan (belum disimpan ke Bioskop sampai pembayaran berhasil)
         Bioskop bioskop = AppContext.getInstance().getBioskop();
         Pelanggan pelanggan = new Pelanggan("CUST-" + (System.currentTimeMillis() % 1000), nama, "-", noHp);
-        Pemesanan pesanan = bioskop.buatPemesanan(pelanggan, currentJadwal);
+        Pemesanan pesanan = new Pemesanan(pelanggan, currentJadwal);
 
-        boolean sukses = pesanan.tambahKursi(selectedKursi.getKode(), tipeTiket);
-        if (sukses) {
-            showReceipt(pesanan, selectedKursi.getKode(), tipeTiket);
-        } else {
+        boolean suksesKursi = pesanan.tambahKursi(selectedKursi.getKode());
+        if (!suksesKursi) {
             showAlert(Alert.AlertType.ERROR, "Pemesanan Gagal", "Kursi " + selectedKursi.getKode() + " gagal dipesan atau sudah terisi!");
+            renderSeatGrid();
+            return;
+        }
+
+        MetodePembayaran metode = buatMetodePembayaranDipilih();
+        boolean bayarSukses = pesanan.bayar(metode);
+        if (bayarSukses) {
+            bioskop.simpanPemesanan(pesanan);
+            showAlert(Alert.AlertType.INFORMATION, "Pembayaran Berhasil", pesanan.getRingkasanCetak());
+            showReceipt(pesanan);
+        } else {
+            selectedKursi.batalkanPesanan();
+            showAlert(Alert.AlertType.ERROR, "Pembayaran Gagal", "Pembayaran melalui " + metode.getNamaMetode() + " gagal diproses!");
             renderSeatGrid();
         }
     }
@@ -418,20 +516,21 @@ public class CustomerController implements Initializable {
     /**
      * Mengisi dan menampilkan layar e-tiket (struk) dari pemesanan yang berhasil.
      *
-     * @param pesanan   pemesanan yang berhasil dibuat
-     * @param kodeKursi kode kursi yang dipesan
-     * @param tipeTiket jenis tiket yang dipilih
+     * @param pesanan pemesanan yang berhasil dibuat dan dibayar
      */
-    private void showReceipt(Pemesanan pesanan, String kodeKursi, String tipeTiket) {
+    private void showReceipt(Pemesanan pesanan) {
+        String tipeTiket = pesanan.getJenisTiketList();
         lblReceiptKodeBooking.setText(pesanan.getKodeBooking());
         lblReceiptFilm.setText(currentJadwal.getFilm().getJudul());
         lblReceiptStudio.setText(currentJadwal.getStudio().getNama());
         lblReceiptWaktu.setText(currentJadwal.getWaktuFormat());
-        lblReceiptKursi.setText(kodeKursi);
+        lblReceiptKursi.setText(pesanan.getKodeKursiList());
         lblReceiptTipe.setText(tipeTiket + (tipeTiket.equalsIgnoreCase("VIP") ? " (Recliner + Snack)" : " (Standar)"));
         lblReceiptNama.setText(pesanan.getPelanggan().getNama());
         lblReceiptNoHp.setText(pesanan.getPelanggan().getNoTelp());
-        lblReceiptTotal.setText(String.format("Rp %,.0f", pesanan.getTotalHarga()));
+        lblReceiptMetode.setText(pesanan.getMetodePembayaran() != null ? pesanan.getMetodePembayaran().getNamaMetode() : "-");
+        lblReceiptStatus.setText(pesanan.isSudahDibayar() ? "LUNAS" : "BELUM BAYAR");
+        lblReceiptTotal.setText(String.format("Rp %,.0f", pesanan.getTotalBayar()));
 
         seatSelectionPane.setVisible(false);
         catalogPane.setVisible(false);

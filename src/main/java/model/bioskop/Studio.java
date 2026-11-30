@@ -49,15 +49,16 @@ public class Studio {
     }
 
     /**
-     * Membuat semua kursi secara polimorfik: studio Premiere/VIP atau baris terakhir
-     * menggunakan {@link KursiVIP}, sedangkan baris lainnya menggunakan {@link KursiReguler}.
+     * Membuat semua kursi secara polimorfik: studio Premiere/VIP atau baris paling belakang
+     * (untuk studio dengan minimal 3 baris) menggunakan {@link KursiVIP}, sedangkan baris lainnya
+     * menggunakan {@link KursiReguler}.
      */
     private void buatKursi() {
         for (int i = 0; i < jumlahBaris; i++) {
             char baris = (char) ('A' + i);
-            boolean isVip = nama.toLowerCase().contains("premiere") 
-                         || nama.toLowerCase().contains("vip") 
-                         || (i == jumlahBaris - 1);
+            boolean isVip = nama.toLowerCase().contains("premiere")
+                         || nama.toLowerCase().contains("vip")
+                         || (jumlahBaris >= 3 && i == jumlahBaris - 1);
             for (int nomor = 1; nomor <= kursiPerBaris; nomor++) {
                 if (isVip) {
                     daftarKursi.add(new KursiVIP(baris, nomor));
