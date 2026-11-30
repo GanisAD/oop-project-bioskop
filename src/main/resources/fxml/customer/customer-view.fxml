@@ -2,12 +2,11 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -86,10 +85,14 @@
                 </ScrollPane>
 
                 <!-- Legend Indicator -->
-                <HBox alignment="CENTER" spacing="25.0">
+                <HBox alignment="CENTER" spacing="20.0">
                     <HBox alignment="CENTER" spacing="8.0">
                         <Label styleClass="seat-btn, seat-available" text="" prefWidth="22.0" prefHeight="20.0" minWidth="22.0" minHeight="20.0" />
-                        <Label text="Tersedia" style="-fx-font-size: 12px; -fx-text-fill: #94A3B8;" />
+                        <Label text="Reguler" style="-fx-font-size: 12px; -fx-text-fill: #94A3B8;" />
+                    </HBox>
+                    <HBox alignment="CENTER" spacing="8.0">
+                        <Label styleClass="seat-btn, seat-vip" text="" prefWidth="22.0" prefHeight="20.0" minWidth="22.0" minHeight="20.0" />
+                        <Label text="VIP (+Rp 25.000)" style="-fx-font-size: 12px; -fx-text-fill: #FBBF24;" />
                     </HBox>
                     <HBox alignment="CENTER" spacing="8.0">
                         <Label styleClass="seat-btn, seat-selected" text="" prefWidth="22.0" prefHeight="20.0" minWidth="22.0" minHeight="20.0" />
@@ -102,66 +105,79 @@
                 </HBox>
             </VBox>
 
-            <!-- Order Summary Sidebar -->
-            <VBox spacing="16.0" prefWidth="350.0" minWidth="320.0" styleClass="card-panel">
-                <Label text="RINGKASAN PEMESANAN" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
-                <Separator style="-fx-background-color: #334155;" />
+            <!-- Order Summary Sidebar (Scrollable) -->
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="365.0" minWidth="335.0"
+                        style="-fx-background-color: transparent;" styleClass="card-panel">
+                <VBox spacing="14.0">
+                    <Label text="RINGKASAN PEMESANAN" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
+                    <Separator style="-fx-background-color: #334155;" />
 
-                <!-- Kursi Terpilih -->
-                <VBox spacing="4.0">
-                    <Label text="Kursi Yang Dipilih" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                    <HBox alignment="CENTER_LEFT" spacing="10.0">
-                        <Label fx:id="lblKursiTerpilih" text="(Belum ada kursi)" 
-                               style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;" />
-                        <Label fx:id="lblStatusKursiBadge" text="PILIH 1 KURSI" styleClass="badge-tag" />
-                    </HBox>
-                </VBox>
+                    <!-- Kursi Terpilih -->
+                    <VBox spacing="4.0">
+                        <Label text="Kursi Yang Dipilih" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <Label fx:id="lblKursiTerpilih" text="(Belum ada kursi)" 
+                                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;" />
+                            <Label fx:id="lblStatusKursiBadge" text="PILIH 1 KURSI" styleClass="badge-tag" />
+                        </HBox>
+                    </VBox>
 
-                <!-- Tipe Tiket Selector -->
-                <VBox spacing="8.0">
-                    <Label text="Pilihan Tipe Tiket" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                    <!-- Form Data Pelanggan -->
+                    <VBox spacing="10.0">
+                        <Label text="DATA PEMESAN" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;" />
+                        <VBox spacing="4.0">
+                            <Label text="Nama Lengkap" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <TextField fx:id="txtNamaPelanggan" promptText="Masukkan nama pemesan..." />
+                        </VBox>
+                        <VBox spacing="4.0">
+                            <Label text="Nomor HP / WhatsApp" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <TextField fx:id="txtNoHpPelanggan" promptText="08xxxxxxxxxx" />
+                        </VBox>
+                    </VBox>
+
+                    <!-- Metode Pembayaran -->
                     <VBox spacing="6.0">
-                        <RadioButton fx:id="rbTiketReguler" text="Reguler (Standar)" selected="true">
-                            <toggleGroup>
-                                <ToggleGroup fx:id="tipeTiketGroup" />
-                            </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="rbTiketVIP" text="VIP (+Rp 25.000 - Recliner &amp; Snack)" toggleGroup="$tipeTiketGroup" />
+                        <Label text="METODE PEMBAYARAN" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;" />
+                        <ComboBox fx:id="cbMetodePembayaran" maxWidth="Infinity" />
                     </VBox>
-                </VBox>
 
-                <Separator style="-fx-background-color: #334155;" />
-
-                <!-- Form Data Pelanggan -->
-                <VBox spacing="10.0">
-                    <Label text="DATA PEMESAN" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;" />
-                    <VBox spacing="4.0">
-                        <Label text="Nama Lengkap" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <TextField fx:id="txtNamaPelanggan" promptText="Masukkan nama pemesan..." />
+                    <!-- Preview Mock QRIS (muncul saat memilih QRIS) -->
+                    <VBox fx:id="qrisPreviewBox" alignment="CENTER" spacing="6.0" visible="false" managed="false"
+                          style="-fx-background-color: #0F172A; -fx-border-color: #334155; -fx-border-radius: 10px; -fx-background-radius: 10px; -fx-padding: 10px;">
+                        <Label text="SCAN QRIS UNTUK MEMBAYAR" style="-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
+                        <VBox alignment="CENTER" style="-fx-background-color: #FFFFFF; -fx-background-radius: 8px; -fx-padding: 8px;">
+                            <GridPane fx:id="qrisMatrixGrid" alignment="CENTER" hgap="0.0" vgap="0.0" />
+                        </VBox>
+                        <Label text="Cinema XXI • NMID: ID1020304050" style="-fx-font-size: 10px; -fx-text-fill: #94A3B8;" />
                     </VBox>
-                    <VBox spacing="4.0">
-                        <Label text="Nomor HP / WhatsApp" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <TextField fx:id="txtNoHpPelanggan" promptText="08xxxxxxxxxx" />
+
+                    <Separator style="-fx-background-color: #334155;" />
+
+                    <!-- Rincian & Total Biaya -->
+                    <VBox spacing="6.0">
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Subtotal Tiket" style="-fx-font-size: 12px; -fx-text-fill: #94A3B8;" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblSubtotal" text="Rp 0" style="-fx-font-size: 13px; -fx-text-fill: #E2E8F0;" />
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Biaya Admin" style="-fx-font-size: 12px; -fx-text-fill: #94A3B8;" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblBiayaAdmin" text="Rp 0" style="-fx-font-size: 13px; -fx-text-fill: #E2E8F0;" />
+                        </HBox>
+                        <HBox alignment="CENTER_LEFT">
+                            <Label text="Total Bayar" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblTotalHarga" text="Rp 0" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
+                        </HBox>
                     </VBox>
+
+                    <!-- Tombol Konfirmasi -->
+                    <Button fx:id="btnKonfirmasiPesan" text="KONFIRMASI &amp; BAYAR TIKET" 
+                            onAction="#handleKonfirmasiPemesanan"
+                            maxWidth="Infinity" styleClass="btn-gold" />
                 </VBox>
-
-                <Region VBox.vgrow="ALWAYS" />
-                <Separator style="-fx-background-color: #334155;" />
-
-                <!-- Total Biaya -->
-                <VBox spacing="4.0">
-                    <HBox alignment="CENTER_LEFT">
-                        <Label text="Total Pembayaran" style="-fx-font-size: 12px; -fx-text-fill: #94A3B8;" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label fx:id="lblTotalHarga" text="Rp 0" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
-                    </HBox>
-                </VBox>
-
-                <!-- Tombol Konfirmasi -->
-                <Button fx:id="btnKonfirmasiPesan" text="KONFIRMASI &amp; BAYAR TIKET" 
-                        onAction="#handleKonfirmasiPemesanan"
-                        maxWidth="Infinity" styleClass="btn-gold" />
-            </VBox>
+            </ScrollPane>
         </HBox>
     </VBox>
 
@@ -211,6 +227,14 @@
                 <HBox>
                     <Label text="Nomor HP" prefWidth="120.0" style="-fx-text-fill: #94A3B8;" />
                     <Label fx:id="lblReceiptNoHp" text="08123456789" style="-fx-text-fill: #F8FAFC;" />
+                </HBox>
+                <HBox>
+                    <Label text="Metode Bayar" prefWidth="120.0" style="-fx-text-fill: #94A3B8;" />
+                    <Label fx:id="lblReceiptMetode" text="Tunai (Cash)" style="-fx-text-fill: #F8FAFC;" />
+                </HBox>
+                <HBox>
+                    <Label text="Status" prefWidth="120.0" style="-fx-text-fill: #94A3B8;" />
+                    <Label fx:id="lblReceiptStatus" text="LUNAS" style="-fx-text-fill: #10B981; -fx-font-weight: bold;" />
                 </HBox>
             </VBox>
 

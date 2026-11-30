@@ -4,6 +4,9 @@ import java.util.Scanner;
 
 import model.bioskop.Bioskop;
 import model.bioskop.Jadwal;
+import model.tiket.MetodePembayaran;
+import model.tiket.PembayaranQRIS;
+import model.tiket.PembayaranTunai;
 import model.tiket.Pemesanan;
 import model.user.Admin;
 import model.user.Pelanggan;
@@ -70,14 +73,33 @@ public class MainCLI {
 
                     System.out.print("\nMasukkan Kode Kursi yang dipilih (misal: A1): ");
                     String kodeKursi = scanner.nextLine().toUpperCase();
-                    System.out.print("Pilih Tipe Tiket (Reguler/VIP): ");
-                    String jenis = scanner.nextLine();
 
-                    // Masukkan kursi ke transaksi
-                    boolean sukses = pesanan.tambahKursi(kodeKursi, jenis);
+                    // Masukkan kursi ke transaksi (tipe tiket otomatis sesuai objek Kursi)
+                    boolean sukses = pesanan.tambahKursi(kodeKursi);
                     if (sukses) {
-                        System.out.println("\nPemesanan Berhasil! Berikut Struk Anda:");
-                        pesanan.cetakStruk();
+                        System.out.println("\nSubtotal Tiket: Rp" + String.format("%,.0f", pesanan.getTotalHarga()));
+                        System.out.println("Pilih Metode Pembayaran:");
+                        System.out.println("1. Tunai (Cash) - Biaya Admin: Rp0");
+                        System.out.println("2. QRIS         - Biaya Admin: Rp2.500");
+                        System.out.print("Pilihan (1/2): ");
+                        int pilihMetode = scanner.nextInt();
+                        scanner.nextLine();
+
+                        MetodePembayaran metode = (pilihMetode == 2)
+                                ? new PembayaranQRIS()
+                                : new PembayaranTunai();
+
+                        if (metode instanceof PembayaranQRIS qris) {
+                            System.out.println("\nSilakan pindai kode QRIS berikut:");
+                            System.out.println(qris.getAsciiQR());
+                        }
+
+                        if (pesanan.bayar(metode)) {
+                            System.out.println("\nPemesanan & Pembayaran Berhasil! Berikut Struk Anda:");
+                            pesanan.cetakStruk();
+                        } else {
+                            System.out.println("\nPembayaran Gagal dilakukan!");
+                        }
                     } else {
                         System.out.println("\nPemesanan Gagal dilakukan!");
                     }

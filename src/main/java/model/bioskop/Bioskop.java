@@ -244,6 +244,18 @@ public class Bioskop {
         return pemesananBaru;
     }
 
+    /**
+     * Menyimpan objek pemesanan yang telah selesai diproses (misalnya setelah pembayaran berhasil)
+     * ke dalam daftar riwayat transaksi bioskop.
+     *
+     * @param pemesanan pemesanan yang akan disimpan
+     */
+    public void simpanPemesanan(Pemesanan pemesanan) {
+        if (pemesanan != null && !daftarPemesanan.contains(pemesanan)) {
+            daftarPemesanan.add(pemesanan);
+        }
+    }
+
     // ===== TAMPILAN =====
     /**
      * Mencetak daftar semua jadwal tayang (lengkap dengan nomor urut) ke konsol.

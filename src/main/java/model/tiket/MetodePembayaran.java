@@ -19,6 +19,15 @@ public interface MetodePembayaran {
     String getNamaMetode();
 
     /**
+     * Mengambil biaya administrasi untuk metode pembayaran ini.
+     *
+     * @return biaya admin dalam rupiah (default {@code 0})
+     */
+    default double getBiayaAdmin() {
+        return 0;
+    }
+
+    /**
      * Memproses pembayaran sebesar jumlah tagihan tertentu.
      *
      * @param jumlah total nominal yang harus dibayar

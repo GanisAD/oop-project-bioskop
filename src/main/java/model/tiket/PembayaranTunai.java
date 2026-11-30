@@ -17,6 +17,11 @@ public class PembayaranTunai implements MetodePembayaran {
     }
 
     @Override
+    public double getBiayaAdmin() {
+        return 0;
+    }
+
+    @Override
     public boolean prosesPembayaran(double jumlah) {
         System.out.println("[PEMBAYARAN TUNAI] Pembayaran sebesar Rp" 
                 + String.format("%,.0f", jumlah) + " berhasil diterima di kasir.");

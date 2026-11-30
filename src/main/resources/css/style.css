@@ -276,13 +276,26 @@
     -fx-text-fill: #0F172A;
 }
 
-.seat-selected {
-    -fx-background-color: #F59E0B;
-    -fx-text-fill: #0F172A;
-    -fx-border-color: #FBBF24;
+.seat-vip {
+    -fx-background-color: #2E2311;
+    -fx-text-fill: #FBBF24;
+    -fx-border-color: #F59E0B;
     -fx-border-radius: 6px;
     -fx-border-width: 1.5px;
-    -fx-effect: dropshadow(gaussian, rgba(245, 158, 11, 0.6), 8, 0, 0, 0);
+}
+
+.seat-vip:hover {
+    -fx-background-color: #F59E0B;
+    -fx-text-fill: #0F172A;
+}
+
+.seat-selected {
+    -fx-background-color: #0EA5E9;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #38BDF8;
+    -fx-border-radius: 6px;
+    -fx-border-width: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(14, 165, 233, 0.6), 8, 0, 0, 0);
 }
 
 .seat-sold {

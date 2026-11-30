@@ -28,6 +28,11 @@ public class PembayaranQRIS implements MetodePembayaran {
     }
 
     @Override
+    public double getBiayaAdmin() {
+        return 2500;
+    }
+
+    @Override
     public boolean prosesPembayaran(double jumlah) {
         System.out.println("[PEMBAYARAN QRIS] Memvalidasi transaksi " + idTransaksiQRIS 
                 + "... Pembayaran sebesar Rp" + String.format("%,.0f", jumlah) + " BERHASIL.");
@@ -41,5 +46,30 @@ public class PembayaranQRIS implements MetodePembayaran {
      */
     public String getIdTransaksiQRIS() {
         return idTransaksiQRIS;
+    }
+
+    /**
+     * Menghasilkan representasi visual QR Code tiruan (ASCII) untuk ditampilkan pada antarmuka CLI.
+     *
+     * @return string ASCII QR Code beserta ID transaksi QRIS
+     */
+    public String getAsciiQR() {
+        return String.join("\n",
+                "  +-----------------------+",
+                "  |  QRIS - CINEMA XXI    |",
+                "  |  ######  ##  ######   |",
+                "  |  #    #   #  #    #   |",
+                "  |  # ## # # #  # ## #   |",
+                "  |  #    #  ##  #    #   |",
+                "  |  ###### # #  ######   |",
+                "  |    ## #  # ##  #      |",
+                "  |  ######  ##  # ## #   |",
+                "  |  #    # # #   #  #    |",
+                "  |  # ## #  ##  ## # #   |",
+                "  |  #    # #  #  #   #   |",
+                "  |  ######  # # ## ###   |",
+                "  |  ID: " + String.format("%-16s", idTransaksiQRIS) + " |",
+                "  +-----------------------+"
+        );
     }
 }

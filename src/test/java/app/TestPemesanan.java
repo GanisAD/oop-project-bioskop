@@ -2,6 +2,8 @@ package app;
 
 import model.bioskop.Bioskop;
 import model.bioskop.Jadwal;
+import model.tiket.PembayaranQRIS;
+import model.tiket.PembayaranTunai;
 import model.tiket.Pemesanan;
 import model.user.Pelanggan;
 
@@ -30,13 +32,14 @@ public class TestPemesanan {
         jadwalDipilih.tampilkanDenahKursi();
         System.out.println();
 
-        // ===== TRANSAKSI 1: Pelanggan 1 (Ganis) Memesan Kursi A1 & B5 =====
+        // ===== TRANSAKSI 1: Pelanggan 1 (Ganis) Memesan Kursi A1 (Reguler) & E5 (VIP) =====
         System.out.println("=== PROSES PEMESANAN: PELANGGAN 1 ===");
         Pemesanan pesananGanis = xxi.buatPemesanan(pelanggan1, jadwalDipilih);
 
-        // Input langsung berupa teks kode kursi (simulasi klik tombol denah di antarmuka)
-        pesananGanis.tambahKursi("A1", "Reguler");
-        pesananGanis.tambahKursi("B5", "VIP");
+        // Input langsung berupa teks kode kursi (jenis tiket otomatis sesuai KursiReguler / KursiVIP)
+        pesananGanis.tambahKursi("A1");
+        pesananGanis.tambahKursi("E5");
+        pesananGanis.bayar(new PembayaranQRIS());
         System.out.println();
 
         // Cetak Struk Transaksi 1
@@ -49,15 +52,16 @@ public class TestPemesanan {
 
         // Percobaan 1: Pesan kursi A1 yang sudah terisi (Harus GAGAL)
         System.out.print("Percobaan 1 (Pesan A1 lagi): ");
-        pesananAhmad.tambahKursi("A1", "Reguler");
+        pesananAhmad.tambahKursi("A1");
 
         // Percobaan 2: Pesan kursi yang tidak terdaftar di denah (Harus GAGAL)
         System.out.print("Percobaan 2 (Pesan Z9): ");
-        pesananAhmad.tambahKursi("Z9", "Reguler");
+        pesananAhmad.tambahKursi("Z9");
 
-        // Percobaan 3: Pesan kursi B1 yang masih kosong (Harus BERHASIL)
-        System.out.print("Percobaan 3 (Pesan B1): ");
-        pesananAhmad.tambahKursi("B1", "VIP");
+        // Percobaan 3: Pesan kursi E1 (baris belakang = VIP) yang masih kosong (Harus BERHASIL)
+        System.out.print("Percobaan 3 (Pesan E1): ");
+        pesananAhmad.tambahKursi("E1");
+        pesananAhmad.bayar(new PembayaranTunai());
         System.out.println();
 
         // Cetak Struk Transaksi 2
