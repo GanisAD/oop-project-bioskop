@@ -29,7 +29,7 @@ public class PembayaranQRIS implements MetodePembayaran {
 
     @Override
     public double getBiayaAdmin() {
-        return 2500;
+        return 0;
     }
 
     @Override

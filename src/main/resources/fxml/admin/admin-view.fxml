@@ -5,6 +5,7 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
@@ -71,33 +72,35 @@
                 </VBox>
 
                 <!-- Form Tambah Film -->
-                <VBox spacing="12.0" prefWidth="320.0" minWidth="300.0" styleClass="card-panel">
-                    <Label text="TAMBAH FILM BARU" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
-                    <Separator style="-fx-background-color: #334155;" />
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="335.0" minWidth="310.0"
+                            style="-fx-background-color: transparent;" styleClass="card-panel">
+                    <VBox spacing="12.0">
+                        <Label text="TAMBAH FILM BARU" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
+                        <Separator style="-fx-background-color: #334155;" />
 
-                    <VBox spacing="4.0">
-                        <Label text="Judul Film" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <TextField fx:id="txtFilmJudul" promptText="Masukkan judul film..." />
+                        <VBox spacing="4.0">
+                            <Label text="Judul Film" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <TextField fx:id="txtFilmJudul" promptText="Masukkan judul film..." />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Genre" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <ComboBox fx:id="cbFilmGenre" maxWidth="Infinity" promptText="Pilih Genre..." />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Durasi (Menit)" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <TextField fx:id="txtFilmDurasi" promptText="Contoh: 120" />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Rating Usia" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <ComboBox fx:id="cbFilmRating" maxWidth="Infinity" promptText="Pilih Rating..." />
+                        </VBox>
+
+                        <Button text="➕ Simpan Film Baru" onAction="#handleTambahFilm" maxWidth="Infinity" styleClass="btn-gold" />
                     </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Genre" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <ComboBox fx:id="cbFilmGenre" maxWidth="Infinity" promptText="Pilih Genre..." />
-                    </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Durasi (Menit)" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <TextField fx:id="txtFilmDurasi" promptText="Contoh: 120" />
-                    </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Rating Usia" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <ComboBox fx:id="cbFilmRating" maxWidth="Infinity" promptText="Pilih Rating..." />
-                    </VBox>
-
-                    <Region VBox.vgrow="ALWAYS" />
-                    <Button text="➕ Simpan Film Baru" onAction="#handleTambahFilm" maxWidth="Infinity" styleClass="btn-gold" />
-                </VBox>
+                </ScrollPane>
             </HBox>
         </Tab>
 
@@ -122,38 +125,40 @@
                 </VBox>
 
                 <!-- Form Tambah Jadwal -->
-                <VBox spacing="12.0" prefWidth="320.0" minWidth="300.0" styleClass="card-panel">
-                    <Label text="BUKA JADWAL BARU" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
-                    <Separator style="-fx-background-color: #334155;" />
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefWidth="335.0" minWidth="310.0"
+                            style="-fx-background-color: transparent;" styleClass="card-panel">
+                    <VBox spacing="12.0">
+                        <Label text="BUKA JADWAL BARU" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F59E0B;" />
+                        <Separator style="-fx-background-color: #334155;" />
 
-                    <VBox spacing="4.0">
-                        <Label text="Pilih Film" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <ComboBox fx:id="cbJadwalFilm" maxWidth="Infinity" promptText="Pilih film..." />
+                        <VBox spacing="4.0">
+                            <Label text="Pilih Film" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <ComboBox fx:id="cbJadwalFilm" maxWidth="Infinity" promptText="Pilih film..." />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Pilih Studio" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <ComboBox fx:id="cbJadwalStudio" maxWidth="Infinity" promptText="Pilih studio..." />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Tanggal Tayang" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <DatePicker fx:id="dpJadwalTanggal" maxWidth="Infinity" />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Jam Tayang" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <ComboBox fx:id="cbJadwalJam" maxWidth="Infinity" promptText="Pilih jam..." />
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Harga Dasar (Rp)" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
+                            <TextField fx:id="txtJadwalHarga" promptText="Contoh: 50000" />
+                        </VBox>
+
+                        <Button text="➕ Buka Jadwal Tayang" onAction="#handleTambahJadwal" maxWidth="Infinity" styleClass="btn-gold" />
                     </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Pilih Studio" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <ComboBox fx:id="cbJadwalStudio" maxWidth="Infinity" promptText="Pilih studio..." />
-                    </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Tanggal Tayang" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <DatePicker fx:id="dpJadwalTanggal" maxWidth="Infinity" />
-                    </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Jam Tayang" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <ComboBox fx:id="cbJadwalJam" maxWidth="Infinity" promptText="Pilih jam..." />
-                    </VBox>
-
-                    <VBox spacing="4.0">
-                        <Label text="Harga Dasar (Rp)" style="-fx-font-size: 11px; -fx-text-fill: #94A3B8;" />
-                        <TextField fx:id="txtJadwalHarga" promptText="Contoh: 50000" />
-                    </VBox>
-
-                    <Region VBox.vgrow="ALWAYS" />
-                    <Button text="➕ Buka Jadwal Tayang" onAction="#handleTambahJadwal" maxWidth="Infinity" styleClass="btn-gold" />
-                </VBox>
+                </ScrollPane>
             </HBox>
         </Tab>
 

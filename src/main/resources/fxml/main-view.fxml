@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -56,11 +57,13 @@
 
     <!-- CENTER DYNAMIC CONTENT AREA -->
     <center>
-        <StackPane fx:id="mainContentArea">
-            <padding>
-                <Insets top="15.0" right="20.0" bottom="20.0" left="20.0" />
-            </padding>
-        </StackPane>
+        <ScrollPane fitToWidth="true" fitToHeight="true" style="-fx-background-color: transparent;">
+            <StackPane fx:id="mainContentArea">
+                <padding>
+                    <Insets top="15.0" right="20.0" bottom="20.0" left="20.0" />
+                </padding>
+            </StackPane>
+        </ScrollPane>
     </center>
 
 </BorderPane>
